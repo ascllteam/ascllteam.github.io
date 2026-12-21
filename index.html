@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ASCLL Team 工具箱</title>
+<meta name="description" content="ASCLL Team 实用在线工具箱：时间戳、JSON、Base64、URL、密码生成、字数统计、颜色转换。">
+<style>
+:root{--bg:#0f1115;--card:#171b22;--line:#262d38;--text:#e8ecf1;--muted:#9aa7b5;--accent:#4da3ff;--ok:#3fb97f}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--text)}
+header{max-width:1080px;margin:0 auto;padding:40px 20px 8px}
+h1{margin:0;font-size:32px;letter-spacing:.5px}
+.sub{color:var(--muted);margin:8px 0 20px}
+#search{width:100%;padding:13px 16px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--text);font-size:16px;outline:none}
+#search:focus{border-color:var(--accent)}
+.grid{max-width:1080px;margin:0 auto;padding:20px;display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
+.card h2{margin:0 0 4px;font-size:18px}
+.card p{margin:0 0 12px;color:var(--muted);font-size:13px}
+textarea,input[type=text],input[type=number]{width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:#0c0f13;color:var(--text);font-size:14px;outline:none;margin-bottom:8px}
+textarea{min-height:84px;resize:vertical;font-family:ui-monospace,Menlo,Consolas,monospace}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+button{padding:9px 14px;border-radius:10px;border:1px solid var(--line);background:#1e2530;color:var(--text);cursor:pointer;font-size:14px}
+button:hover{border-color:var(--accent);color:var(--accent)}
+.out{white-space:pre-wrap;word-break:break-all;background:#0c0f13;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;min-height:40px;margin-top:8px}
+.links{display:flex;flex-wrap:wrap;gap:8px}
+.links a{color:var(--text);text-decoration:none;border:1px solid var(--line);padding:8px 12px;border-radius:999px;font-size:14px}
+.links a:hover{border-color:var(--accent);color:var(--accent)}
+label{font-size:13px;color:var(--muted)}
+input[type=color]{width:52px;height:38px;border:1px solid var(--line);background:none;border-radius:10px;padding:2px}
+footer{max-width:1080px;margin:0 auto;padding:8px 20px 40px;color:var(--muted);font-size:13px}
+.toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:var(--ok);color:#fff;padding:10px 18px;border-radius:999px;font-size:14px;opacity:0;transition:opacity .25s;pointer-events:none}
+.toast.show{opacity:1}
+</style>
+</head>
+<body>
+<header>
+<h1>ASCLL Team 工具箱</h1>
+<p class="sub">常用小工具，全部在浏览器本地运行，不上传数据。</p>
+<input id="search" type="text" placeholder="搜索工具：时间戳 / JSON / Base64 / 密码…">
+</header>
+
+<main class="grid" id="grid">
+
+<section class="card" data-kw="时间戳 timestamp 日期 时间 转换">
+<h2>时间戳转换</h2><p>秒 / 毫秒时间戳与日期互转</p>
+<input type="text" id="tsIn" placeholder="输入时间戳，如 1766300000">
+<div class="row"><button onclick="tsToDate()">转日期</button><button onclick="nowTs()">当前时间戳</button><button onclick="copyOut('tsOut')">复制结果</button></div>
+<div class="out" id="tsOut"></div>
+</section>
+
+<section class="card" data-kw="json 格式化 压缩 校验 format">
+<h2>JSON 格式化</h2><p>格式化、压缩、校验 JSON</p>
+<textarea id="jsonIn" placeholder='{"a":1,"b":[2,3]}'></textarea>
+<div class="row"><button onclick="jsonFmt(false)">格式化</button><button onclick="jsonFmt(true)">压缩</button><button onclick="copyOut('jsonOut')">复制结果</button></div>
+<div class="out" id="jsonOut"></div>
+</section>
+
+<section class="card" data-kw="base64 编码 解码 encode decode">
+<h2>Base64 编解码</h2><p>支持中文 UTF-8</p>
+<textarea id="b64In" placeholder="输入要编码或解码的文本"></textarea>
+<div class="row"><button onclick="b64(true)">编码</button><button onclick="b64(false)">解码</button><button onclick="copyOut('b64Out')">复制结果</button></div>
+<div class="out" id="b64Out"></div>
+</section>
+
+<section class="card" data-kw="url 编码 解码 encodeURIComponent">
+<h2>URL 编解码</h2><p>encodeURIComponent / decodeURIComponent</p>
+<textarea id="urlIn" placeholder="输入 URL 或参数"></textarea>
+<div class="row"><button onclick="urlCode(true)">编码</button><button onclick="urlCode(false)">解码</button><button onclick="copyOut('urlOut')">复制结果</button></div>
+<div class="out" id="urlOut"></div>
+</section>
+
+<section class="card" data-kw="密码 生成 password 随机">
+<h2>密码生成</h2><p>本地随机生成，不上传</p>
+<div class="row"><label>长度</label><input type="number" id="pwLen" value="16" min="6" max="64" style="width:80px">
+<label><input type="checkbox" id="pwSym" checked> 含符号</label></div>
+<div class="row"><button onclick="genPw()">生成密码</button><button onclick="copyOut('pwOut')">复制结果</button></div>
+<div class="out" id="pwOut"></div>
+</section>
+
+<section class="card" data-kw="字数 统计 字符 单词 count">
+<h2>字数统计</h2><p>字符、汉字、单词、行数</p>
+<textarea id="wcIn" placeholder="粘贴文本，实时统计" oninput="wc()"></textarea>
+<div class="out" id="wcOut">字符 0 · 汉字 0 · 单词 0 · 行数 0</div>
+</section>
+
+<section class="card" data-kw="颜色 hex rgb 转换 取色 color">
+<h2>颜色转换</h2><p>HEX 与 RGB 互转</p>
+<div class="row"><input type="color" id="colorPick" value="#4da3ff" oninput="colorFromPick()">
+<input type="text" id="hexIn" value="#4da3ff" style="flex:1" oninput="colorFromHex()"></div>
+<div class="out" id="colorOut"></div>
+</section>
+
+<section class="card" data-kw="设备 浏览器 ua 屏幕 信息 info">
+<h2>本机信息</h2><p>浏览器、屏幕、语言、时区</p>
+<div class="row"><button onclick="deviceInfo()">刷新</button><button onclick="copyOut('devOut')">复制结果</button></div>
+<div class="out" id="devOut"></div>
+</section>
+
+<section class="card" data-kw="链接 导航 常用 翻译 测速 links">
+<h2>常用链接</h2><p>一键直达</p>
+<div class="links">
+<a href="https://translate.google.com" target="_blank" rel="noopener">Google 翻译</a>
+<a href="https://www.deepl.com/translator" target="_blank" rel="noopener">DeepL</a>
+<a href="https://github.com" target="_blank" rel="noopener">GitHub</a>
+<a href="https://dash.cloudflare.com" target="_blank" rel="noopener">Cloudflare</a>
+<a href="https://www.speedtest.net" target="_blank" rel="noopener">测速</a>
+</div>
+</section>
+
+</main>
+<footer>© ASCLL Team · ascllteam.com</footer>
+<div class="toast" id="toast">已复制</div>
+
+<script>
+const $=id=>document.getElementById(id);
+function toast(){const t=$('toast');t.classList.add('show');setTimeout(()=>t.classList.remove('show'),1200)}
+function copyOut(id){const v=$(id).textContent.trim();if(!v)return;navigator.clipboard.writeText(v).then(toast)}
+$('search').addEventListener('input',e=>{const q=e.target.value.trim().toLowerCase();
+document.querySelectorAll('.card').forEach(c=>{c.style.display=(!q||c.dataset.kw.toLowerCase().includes(q)||c.querySelector('h2').textContent.toLowerCase().includes(q))?'':'none'})});
+function fmtDate(d){const p=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+' '+p(d.getHours())+':'+p(d.getMinutes())+':'+p(d.getSeconds())}
+function tsToDate(){let v=$('tsIn').value.trim();if(!v){$('tsOut').textContent='请输入时间戳';return}
+let n=Number(v);if(isNaN(n)){$('tsOut').textContent='不是有效数字';return}
+if(v.length<=10)n*=1000;$('tsOut').textContent=fmtDate(new Date(n))+'\n'+new Date(n).toISOString()}
+function nowTs(){const n=Date.now();$('tsIn').value=Math.floor(n/1000);
+$('tsOut').textContent='秒: '+Math.floor(n/1000)+'\n毫秒: '+n+'\n'+fmtDate(new Date(n))}
+function jsonFmt(min){try{const o=JSON.parse($('jsonIn').value);
+$('jsonOut').textContent=min?JSON.stringify(o):JSON.stringify(o,null,2)}
+catch(e){$('jsonOut').textContent='JSON 无效: '+e.message}}
+function b64(enc){try{const v=$('b64In').value;
+$('b64Out').textContent=enc?btoa(unescape(encodeURIComponent(v))):decodeURIComponent(escape(atob(v.trim())))}
+catch(e){$('b64Out').textContent='处理失败: '+e.message}}
+function urlCode(enc){try{$('urlOut').textContent=enc?encodeURIComponent($('urlIn').value):decodeURIComponent($('urlIn').value.trim())}
+catch(e){$('urlOut').textContent='处理失败: '+e.message}}
+function genPw(){const len=Math.min(64,Math.max(6,Number($('pwLen').value)||16));
+let chars='ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789';
+if($('pwSym').checked)chars+='!@#$%^&*_-+=';
+const arr=new Uint32Array(len);crypto.getRandomValues(arr);
+$('pwOut').textContent=[...arr].map(n=>chars[n%chars.length]).join('')}
+function wc(){const v=$('wcIn').value;
+const han=(v.match(/[\u4e00-\u9fff]/g)||[]).length;
+const words=(v.match(/[A-Za-z0-9]+/g)||[]).length;
+const lines=v?v.split('\n').length:0;
+$('wcOut').textContent='字符 '+v.length+' · 汉字 '+han+' · 单词 '+words+' · 行数 '+lines}
+function showColor(hex){const r=parseInt(hex.slice(1,3),16),g=parseInt(hex.slice(3,5),16),b=parseInt(hex.slice(5,7),16);
+$('colorOut').textContent=hex.toUpperCase()+'\nrgb('+r+', '+g+', '+b+')'}
+function colorFromPick(){$('hexIn').value=$('colorPick').value;showColor($('colorPick').value)}
+function colorFromHex(){let v=$('hexIn').value.trim();if(/^#[0-9a-fA-F]{6}$/.test(v)){$('colorPick').value=v;showColor(v)}
+else $('colorOut').textContent='请输入 #RRGGBB 格式'}
+function deviceInfo(){$('devOut').textContent=
+'UA: '+navigator.userAgent+'\n屏幕: '+screen.width+'×'+screen.height+
+'\n窗口: '+innerWidth+'×'+innerHeight+'\n语言: '+navigator.language+
+'\n时区: '+Intl.DateTimeFormat().resolvedOptions().timeZone}
+nowTs();genPw();showColor('#4da3ff');deviceInfo();
+</script>
+</body>
+</html>
